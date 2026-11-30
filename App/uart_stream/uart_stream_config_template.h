@@ -89,7 +89,7 @@
 //
 // The module's register-level code is family-specific too, but that is NOT
 // edited here: uart_stream.c selects one of its shipped family headers
-// (uart_stream_family_g0.h / _g4.h / _f1.h) from the CMSIS family macro this
+// (uart_stream_family_g0.h / _g4.h / _wl.h / _f1.h) from the CMSIS family macro this
 // include defines. For a family with no shipped header, see the override below.
 
 // The guard is not decoration. This template is an ORPHAN header -- nothing
@@ -113,16 +113,16 @@
 #endif
 
 //------------------------------------------------------------------------------
-// Family header override (OPTIONAL -- leave commented out on G0 / G4 / F1)
+// Family header override (OPTIONAL -- leave commented out on G0 / G4 / WL / F1)
 //------------------------------------------------------------------------------
 // uart_stream.c picks its USART register surface from the CMSIS family macro:
-// STM32G0, STM32G4 and STM32F1 are supported out of the box. For any other
+// STM32G0, STM32G4, STM32WL and STM32F1 are supported out of the box. For any other
 // family the build stops with an #error until you supply a family header of
 // your own and name it here, as a quoted file name on your include path. This
 // is checked BEFORE the automatic selection, so it can also override a
 // supported family. The header must meet the CONTRACT listed at the selector in
 // uart_stream.c; start from uart_stream_family_g4.h (FIFO USART IP: C0, L4+,
-// L5, U5, H5, H7, WB, WL) or uart_stream_family_f1.h (legacy IP: F2, F4, L1).
+// L5, U5, H5, H7, WB) or uart_stream_family_f1.h (legacy IP: F2, F4, L1).
 
 //#define UART_STREAM_FAMILY_HEADER         "uart_stream_family_myfamily.h"
 

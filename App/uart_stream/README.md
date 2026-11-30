@@ -15,8 +15,8 @@ see [`portable-apis-strategy.md`](../../Docs/planning/portable-apis-strategy.md)
 |---|---|---|
 | `uart_stream.c` / `.h` | **vendored** | The driver. |
 | `queue.c` / `.h` | **vendored** | The ring buffers. Pure C, ships inside the module. |
-| `uart_stream_family_g0.h` / `_g4.h` / `_f1.h` | **vendored** | USART register surface + kernel-clock map, one per STM32 family. Selected automatically. |
-| `uart_stream_usart_fifo.h` | **vendored** | Shared register surface of the FIFO-capable USART IP; included by the G0 and G4 family headers, never selected directly. |
+| `uart_stream_family_g0.h` / `_g4.h` / `_wl.h` / `_f1.h` | **vendored** | USART register surface + kernel-clock map, one per STM32 family. Selected automatically. |
+| `uart_stream_usart_fifo.h` | **vendored** | Shared register surface of the FIFO-capable USART IP; included by the G0, G4 and WL family headers, never selected directly. |
 | `uart_stream_config_template.h` | **vendored** | Copy → adopter's `uart_stream_config.h`. |
 | `App/Inc/uart_stream_config.h` | **adopter** | Family HAL header + knobs. **Required.** |
 | `App/Src/uart_stream_target_<part>.c` | **adopter** | Handle→vector table. **Required.** |
@@ -33,14 +33,14 @@ using it, whatever the family.
    name, e.g. `#define UART_STREAM_FAMILY_HEADER "uart_stream_family_c0.h"`, for a header
    you supply. Checked first, so it can also override a supported family.
 2. **The CMSIS family macro** that ST's series header defines: `STM32G0` → `_g0.h`,
-   `STM32G4` → `_g4.h`, `STM32F1` → `_f1.h`.
+   `STM32G4` → `_g4.h`, `STM32WL` → `_wl.h`, `STM32F1` → `_f1.h`.
 3. Otherwise **`#error`**. There is deliberately no silent default: a wrong register map
    compiles and then fails at run time.
 
 A family header must satisfy the **CONTRACT** listed at the selector in `uart_stream.c`
 (status/data register accessors, five status/enable bit names, LPUART and OVER8 tests, and
 three small functions: clear errors, clear TC, kernel clock). An incomplete one is caught by
-an `#error` too. To write one: a FIFO-IP family (C0, L4+, L5, U5, H5, H7, WB, WL) copies
+an `#error` too. To write one: a FIFO-IP family (C0, L4+, L5, U5, H5, H7, WB) copies
 `_g4.h` and edits only the clock map; a legacy-IP family (F2, F4, L1) starts from `_f1.h`.
 Once it works, add it to the module and the selector, and it ships for everyone.
 

@@ -24,17 +24,17 @@
  * - **The NVIC vector map** lives in the application-owned target table
  *   (below) -- per PART, so it is a port file.
  * - **The USART register surface and kernel-clock map** live in a per-FAMILY
- *   header shipped with this module: @c uart_stream_family_g0.h, @c _g4.h and
- *   @c _f1.h today. @c uart_stream.c picks one from the CMSIS family macro
- *   (@c STM32G0 / @c STM32G4 / @c STM32F1); the module's own code carries no
- *   family-specific register or bit names.
+ *   header shipped with this module: @c uart_stream_family_g0.h, @c _g4.h,
+ *   @c _wl.h and @c _f1.h today. @c uart_stream.c picks one from the CMSIS
+ *   family macro (@c STM32G0 / @c STM32G4 / @c STM32WL / @c STM32F1); the
+ *   module's own code carries no family-specific register or bit names.
  * - **Everything else** goes through the family-uniform HAL API
  *   (@c UART_HandleTypeDef, @c HAL_UART_IRQHandler, @c HAL_GetTick).
  *
- * G0 and G4 share the FIFO-capable USART IP (@c ISR / @c RDR / @c TDR / @c ICR),
- * so both family headers include @c uart_stream_usart_fifo.h and differ only in
- * their clock map; C0/L4+/L5/U5/H5/H7/WB/WL are the same IP and need just a
- * family header of the same shape. The F1 is the legacy IP (@c SR / @c DR,
+ * G0, G4 and WL share the FIFO-capable USART IP (@c ISR / @c RDR / @c TDR /
+ * @c ICR), so their family headers include @c uart_stream_usart_fifo.h and
+ * differ only in their clock map; C0/L4+/L5/U5/H5/H7/WB are the same IP and
+ * need just a family header of the same shape. The F1 is the legacy IP (@c SR / @c DR,
  * no FIFO, errors cleared by "read SR then DR", no LPUART, no OVER8), so its
  * header is self-contained; F2/F4/L1 would start from it.
  *

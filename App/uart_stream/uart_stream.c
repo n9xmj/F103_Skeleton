@@ -19,8 +19,9 @@
  *   1. UART_STREAM_FAMILY_HEADER, if uart_stream_config.h defines it -- the
  *      adopter's override, for an unsupported family or a quirk of a supported
  *      one. Its value is a quoted file name: "my_uart_stream_family.h".
- *   2. The CMSIS family macro (STM32G0 / STM32G4 / STM32F1), which ST's series
- *      header defines once uart_stream_config.h has pulled the HAL in.
+ *   2. The CMSIS family macro (STM32G0 / STM32G4 / STM32F1 / STM32WL), which
+ *      ST's series header defines once uart_stream_config.h has pulled the HAL
+ *      in.
  *   3. Otherwise a hard #error. A wrong register map would compile and fail at
  *      run time, so there is deliberately no silent default.
  *
@@ -53,6 +54,8 @@
 #include "uart_stream_family_g4.h"
 #elif defined(STM32F1)
 #include "uart_stream_family_f1.h"
+#elif defined(STM32WL)
+#include "uart_stream_family_wl.h"
 #else
 #error "uart_stream: no family header for this STM32 -- define UART_STREAM_FAMILY_HEADER in uart_stream_config.h (see uart_stream.c)"
 #endif

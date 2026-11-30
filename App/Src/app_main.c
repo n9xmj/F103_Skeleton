@@ -26,6 +26,7 @@
 #include "debug_menu.h"
 #include "stdio_retarget.h"          /* v_stdio_retarget_attach_stream */
 #include "uart_stream.h"             /* x_uart_stream_init -- console bind */
+#include "led_blink.h"               /* KEY/LED blink demo; stubs when disabled */
 
 /*============================================================================
  * STARTUP BANNER
@@ -320,6 +321,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     {
         v_periodic_int_test();
         v_timer_update();
+        v_led_blink_tick();
     }
 }
 
@@ -351,6 +353,14 @@ void v_process_next_job(void)
 
         case JOB_PERIODIC:
 //            LOGCT(LOG_SYSTEM, "Periodic: %u mS", PERIODIC_TEST_INTERVAL_MS);
+            break;
+
+        case JOB_LED_BLINK:
+            v_led_blink_toggle();
+            break;
+
+        case JOB_EXTI_REPORT:
+            v_led_blink_report(x_job.u16_param2);
             break;
 
         case JOB_QUEUE_OVERFLOW:

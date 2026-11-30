@@ -87,7 +87,7 @@
 #define LOG_NVM_COLOR                   LOGC_BRIGHT_RED
 
 // EXTI interrupt reporting
-#define LOG_EXTI                        LOG_LEVEL_QUIET
+#define LOG_EXTI                        LOG_LEVEL_INFO
 #define LOG_EXTI_TAG                    "EXTI"
 #define LOG_EXTI_COLOR                  LOGC_WHITE
 

@@ -50,6 +50,10 @@ enum
     JOB_PENDULUM_RUN,
     JOB_EXTI_REPORT,
     JOB_NVM_COMMIT,
+    JOB_LED_BLINK,          // KEY/LED demo (led_blink.c). Not #if'd on
+                            // DEV_CONFIG_LED_BLINK_DEMO: an unused ID costs
+                            // nothing, and IDs must not depend on whether a
+                            // given file included device_config.h first.
 
     // ---------------------------------------------------
 

@@ -105,6 +105,17 @@
 // the timeouts live.
 
 //------------------------------------------------------------------------------
+// Demo: KEY selects the LED blink rate (App/Src/led_blink.c)
+//------------------------------------------------------------------------------
+//
+// Each press of KEY (PA0, EXTI0) steps LED's (PB2) toggle period through
+// 500 -> 250 -> 100 -> 500 ms. A worked example of an EXTI, the job queue and
+// the periodic-timer service together. Undefined or 0 removes all of it except
+// the HAL EXTI callback in exti.c, which then does nothing for KEY.
+
+#define DEV_CONFIG_LED_BLINK_DEMO                                           1
+
+//------------------------------------------------------------------------------
 // Misc
 //------------------------------------------------------------------------------
 

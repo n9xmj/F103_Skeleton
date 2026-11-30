@@ -18,6 +18,10 @@ of their design docs. Those directories are vendored here unchanged.
 - **Job queue + dispatcher** — `v_process_next_job`, fed from ISRs/timers.
 - **Periodic-interrupt service** — 10 ms tick on **TIM4** driving a 1 s demo
   job and the NVM auto-commit timer.
+- **KEY/LED blink demo** (`led_blink.c`, `exti.c`) — each press of KEY steps the
+  LED toggle period 500 → 250 → 100 ms: an EXTI, a periodic-timer service and
+  a job working together. `DEV_CONFIG_LED_BLINK_DEMO` in `device_config.h`
+  removes it.
 - **Console debug menu** on the `menusystem` framework; extend
   `x_debug_top_menu` in `debug_menu.c`.
 - **Automation console** (`automation_console`) — the machine-facing command
@@ -61,13 +65,15 @@ of their design docs. Those directories are vendored here unchanged.
   clocks the RTC.
 - `DEBUG_UART_HANDLE` = **USART2** on **PA2/PA3** (wired to the ST-Link V2's
   VCP) — console + automation console, **921600 8N1**.
-- `PERIODIC_INT_TIMER_HANDLE` = **TIM4** — 10 ms periodic tick, lowest NVIC
-  priority (15). USART2 is at 8, SysTick at 0.
+- `PERIODIC_INT_TIMER_HANDLE` = **TIM4** — 10 ms periodic tick, NVIC priority
+  12. USART2 is at 8, SysTick and EXTI0 (KEY) at 0.
 - **`v_delay_us()` uses the DWT cycle counter** — no timer is reserved for it.
 - **RTC:** the F1's counter + alarm RTC (no wakeup timer, no calendar). The
   debug menu's STOP-mode sleep test wakes on the RTC alarm via EXTI line 17;
   its vector handler is hand-written in `stm32f1xx_it.c` (USER CODE 1).
-- KEY on **PA0** (input, pull-down), LED on **PB2**.
+- KEY on **PA0** (EXTI0, both edges, pull-down; active high), LED on **PB2**.
+  The F1 HAL has one EXTI callback for both edges, so `exti.c` reads the pin
+  to tell them apart.
 - SWD on PA13/PA14 (JTAG pins released).
 
 If you retarget these in CubeMX, update the handles in `platform.h`.

@@ -44,8 +44,14 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 /* Memories definition */
 MEMORY
 {
-  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 20K
-  FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 64K
+  RAM       (xrw) : ORIGIN = 0x20000000, LENGTH = 20K
+  FLASH     (rx)  : ORIGIN = 0x8000000,  LENGTH = 63K
+  /* NVM_FLASH should be located at the end of MCU FLASH memory, aligned to
+     the start of a flash page, with its size set to the page size (1K on the
+     medium-density STM32F103x8/xB). FLASH above is shortened by the same
+     amount -- forgetting that overlaps the two regions, and the linker will
+     happily place code where the NVM pool gets erased. */
+  NVM_FLASH (r)   : ORIGIN = 0x800FC00,  LENGTH = 1K
 }
 
 /* Sections */
@@ -59,6 +65,17 @@ SECTIONS
     KEEP(*(.isr_vector)) /* Startup code */
     . = ALIGN(4);
   } >FLASH
+
+  /* Non-volatile memory section */
+  .nvmdata (NOLOAD) :
+  {
+    . = ALIGN(8);
+    _nvm_start = .;
+    *(.nvmdata)
+    *(.nvmdata*)
+    . = ALIGN(8);
+    _nvm_end = .;
+  } >NVM_FLASH
 
   /* The program code and other data into "FLASH" Rom type memory */
   .text :

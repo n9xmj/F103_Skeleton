@@ -26,6 +26,10 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "device_config.h"
+#include "stdio_retarget.h"
+#include "utils.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -94,10 +98,15 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
 
+  v_stdio_retarget(&DEBUG_UART_HANDLE);
+  x_get_reset_source();
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  extern void app_main(void);
+  app_main();   // This function never returns
   while (1)
   {
     /* USER CODE END WHILE */

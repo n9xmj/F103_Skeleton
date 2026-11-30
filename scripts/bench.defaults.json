@@ -1,0 +1,6 @@
+{
+  "_comment": "Bench target for the F103 Skeleton: STM32F103C8 Blue Pill on a stand-alone ST-Link V2 (SWD). The ST-Link V2's VCP (COM1) is wired to the Blue Pill's USART2 (PA2/PA3). Override per-machine with bench.defaults.local.json (gitignored).",
+  "stlink_sn": "066BFF555278665067202645",
+  "com_port": "COM1",
+  "baud": 921600
+}

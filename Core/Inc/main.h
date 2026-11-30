@@ -54,6 +54,11 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
 
+extern RTC_HandleTypeDef  hrtc;
+extern TIM_HandleTypeDef  htim4;
+
+extern UART_HandleTypeDef huart2;
+
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/

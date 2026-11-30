@@ -22,6 +22,8 @@
 #include "stm32f1xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "uart_stream.h"     /* b_uart_stream_service_uart() -- see UART vectors */
+#include "rtc.h"             /* hrtc -- RTC alarm vector, below */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -219,7 +221,13 @@ void TIM4_IRQHandler(void)
 void USART2_IRQHandler(void)
 {
   /* USER CODE BEGIN USART2_IRQn 0 */
-
+  /* uart_stream owns bound UARTs on this vector: b_uart_stream_service_uart()
+   * services huart2 if uart_stream owns it, and forwards to HAL_UART_IRQHandler()
+   * internally if it does not -- so the generated call below must NOT also run,
+   * hence the return. The result is diagnostic only; delegation has already
+   * happened either way. USART2 has this vector to itself on the F103. */
+  b_uart_stream_service_uart(&huart2);
+  return;
   /* USER CODE END USART2_IRQn 0 */
   HAL_UART_IRQHandler(&huart2);
   /* USER CODE BEGIN USART2_IRQn 1 */
@@ -228,5 +236,20 @@ void USART2_IRQHandler(void)
 }
 
 /* USER CODE BEGIN 1 */
+
+/**
+  * @brief RTC alarm through EXTI line 17 -- the STOP wake source used by the
+  *        debug menu's sleep test (u32_set_rtc_wakeup_timer() in utils.c).
+  *
+  * Written here by hand rather than generated: CubeMX emits it only when
+  * "RTC alarm interrupt through EXTI line 17" is ticked in its NVIC settings.
+  * If that box is ever ticked, delete this one -- the generated copy would
+  * be a duplicate definition. The HAL handler clears the RTC ALRF flag and the
+  * EXTI 17 pending bit; the wake itself is all the test needs.
+  */
+void RTC_Alarm_IRQHandler(void)
+{
+  HAL_RTC_AlarmIRQHandler(&hrtc);
+}
 
 /* USER CODE END 1 */

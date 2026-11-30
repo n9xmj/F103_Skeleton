@@ -57,6 +57,14 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define LSE_OSC_IN_Pin GPIO_PIN_14
+#define LSE_OSC_IN_GPIO_Port GPIOC
+#define LSE_OSC_OUT_Pin GPIO_PIN_15
+#define LSE_OSC_OUT_GPIO_Port GPIOC
+#define HSE_OSC_IN_Pin GPIO_PIN_0
+#define HSE_OSC_IN_GPIO_Port GPIOD
+#define HSE_OSC_OUT_Pin GPIO_PIN_1
+#define HSE_OSC_OUT_GPIO_Port GPIOD
 #define KEY_Pin GPIO_PIN_0
 #define KEY_GPIO_Port GPIOA
 #define DEBUG_TX_Pin GPIO_PIN_2
@@ -65,6 +73,10 @@ void Error_Handler(void);
 #define DEBUG_RX_GPIO_Port GPIOA
 #define LED_Pin GPIO_PIN_2
 #define LED_GPIO_Port GPIOB
+#define SWDIO_Pin GPIO_PIN_13
+#define SWDIO_GPIO_Port GPIOA
+#define SWCLK_Pin GPIO_PIN_14
+#define SWCLK_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 

@@ -24,11 +24,18 @@ static volatile uint8_t s_u8_terminal_count = LED_BLINK_TERMINAL_COUNT_DEFAULT;
 void v_led_blink_tick(void)
 {
     static uint8_t s_u8_count;          // touched only here, in the TIM4 ISR
+    uint8_t u8_terminal = s_u8_terminal_count;  // one read of the volatile
+
+    if (u8_terminal == 0U)              // blink disabled
+    {
+        s_u8_count = 0;
+        return;
+    }
 
     // ">=", not "==": if the terminal count drops below the running count
     // (50 -> 25 while the count is at 40), the next tick fires and restarts
     // rather than running on to 255 and wrapping.
-    if (++s_u8_count >= s_u8_terminal_count)
+    if (++s_u8_count >= u8_terminal)
     {
         s_u8_count = 0;
         v_job_add(NULL, JOB_LED_BLINK);
@@ -37,7 +44,14 @@ void v_led_blink_tick(void)
 
 void v_led_blink_set_terminal_count(uint8_t u8_ticks)
 {
-    s_u8_terminal_count = (u8_ticks == 0U) ? 1U : u8_ticks;
+    s_u8_terminal_count = u8_ticks;
+
+    // Disabling posts one more JOB_LED_BLINK so the LED is switched off in job
+    // context, behind any toggle job already queued -- see v_led_blink_toggle().
+    if (u8_ticks == 0U)
+    {
+        v_job_add(NULL, JOB_LED_BLINK);
+    }
 }
 
 uint8_t u8_led_blink_get_terminal_count(void)
@@ -111,9 +125,20 @@ void v_led_blink_key_falling(void)
  * JOB SIDE
  *==========================================================================*/
 
+// While disabled, every JOB_LED_BLINK drives the LED off instead of toggling,
+// so a toggle that was already queued when the blink was disabled cannot leave
+// it on. LED is active high (off at reset with PB2 low).
+
 void v_led_blink_toggle(void)
 {
-    HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+    if (s_u8_terminal_count == 0U)
+    {
+        HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET);
+    }
+    else
+    {
+        HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+    }
 }
 
 void v_led_blink_report(uint16_t u16_period_ms)

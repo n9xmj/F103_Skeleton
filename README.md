@@ -20,13 +20,14 @@ of their design docs. Those directories are vendored here unchanged.
   job and the NVM auto-commit timer.
 - **KEY/LED blink demo** (`led_blink.c`, `exti.c`) — each press of KEY steps the
   LED toggle period 500 → 250 → 100 ms: an EXTI, a periodic-timer service and
-  a job working together. `DEV_CONFIG_LED_BLINK_DEMO` in `device_config.h`
-  removes it.
+  a job working together. The automation console's `B` op reads or sets the
+  period, and `B,0` turns the blink off (see `Docs/acon-reference.md`).
+  `DEV_CONFIG_LED_BLINK_DEMO` in `device_config.h` removes all of it.
 - **Console debug menu** on the `menusystem` framework; extend
   `x_debug_top_menu` in `debug_menu.c`.
 - **Automation console** (`automation_console`) — the machine-facing command
-  protocol on the same UART; see `Docs/acon-protocol.md` and
-  `scripts/hil/acon.py`.
+  protocol on the same UART; see `Docs/acon-protocol.md` (protocol),
+  `Docs/acon-reference.md` (this project's ops) and `scripts/hil/acon.py`.
 - **Interrupt-driven console UART** (`uart_stream`) with stdio retargeted onto
   it (`stdio_retarget.c`).
 
@@ -66,7 +67,8 @@ of their design docs. Those directories are vendored here unchanged.
 - `DEBUG_UART_HANDLE` = **USART2** on **PA2/PA3** (wired to the ST-Link V2's
   VCP) — console + automation console, **921600 8N1**.
 - `PERIODIC_INT_TIMER_HANDLE` = **TIM4** — 10 ms periodic tick, NVIC priority
-  12. USART2 is at 8, SysTick and EXTI0 (KEY) at 0.
+  12. EXTI0 (KEY) is at 14, below it, so a press never interrupts the tick;
+  USART2 is at 8, SysTick at 0, the RTC alarm (set in `utils.c`) at 15.
 - **`v_delay_us()` uses the DWT cycle counter** — no timer is reserved for it.
 - **RTC:** the F1's counter + alarm RTC (no wakeup timer, no calendar). The
   debug menu's STOP-mode sleep test wakes on the RTC alarm via EXTI line 17;

@@ -18,6 +18,7 @@
 #include <stdio.h>
 
 #include "automation_console.h"      /* pulls automation_console_config.h */
+#include "led_blink.h"               /* B -- KEY/LED blink demo */
 
 #if ACON_ENABLED
 
@@ -75,6 +76,51 @@ static void v_acon_op_echo_raw(char c_op, char *pc_line)
     v_acon_emit(ACON_SIG_OK, "%s", pc_line);
 }
 
+#if LED_BLINK_DEMO_ENABLED
+/*
+ * B -- read or set the LED blink period of the KEY/LED demo (led_blink.c).
+ * The period is the time between toggles, in ms, and must be a whole number
+ * of periodic-timer ticks: PERIODIC_TIMER_INTERVAL_MS (10 ms) up to 255 ticks
+ * (2550 ms). 0 stops the blink and turns the LED off. Hex, like every acon
+ * numeric.
+ *
+ *   B        ->  =B,P1F4,T32       (500 ms = 50 ticks)
+ *   B,FA     ->  =B,PFA,T19        (set 250 ms)
+ *   B,0      ->  =B,P0,T0          (blink off, LED off)
+ *   B,5      ->  !B,RNG            (not a whole tick)
+ *
+ * KEY keeps stepping through its own 500/250/100 ms list from where IT last
+ * was; a period set here lasts until the next press.
+ */
+static void v_acon_op_blink(char c_op, char *pc_line)
+{
+    char *ap_c_arg[ACON_MAX_ARGS];
+    uint8_t u8_argc = u8_acon_args(pc_line, ap_c_arg, ACON_MAX_ARGS);
+    uint32_t u32_ms;
+    uint8_t u8_ticks;
+
+    if (u8_argc >= 1u)
+    {
+        if (!b_acon_arg_u32(ap_c_arg[0], &u32_ms))
+        {
+            v_acon_err(c_op, ACON_ERR_ARGS);
+            return;
+        }
+        if (((u32_ms % PERIODIC_TIMER_INTERVAL_MS) != 0u)
+            || ((u32_ms / PERIODIC_TIMER_INTERVAL_MS) > UINT8_MAX))
+        {
+            v_acon_err(c_op, ACON_ERR_RANGE);
+            return;
+        }
+        v_led_blink_set_terminal_count((uint8_t) (u32_ms / PERIODIC_TIMER_INTERVAL_MS));
+    }
+
+    u8_ticks = u8_led_blink_get_terminal_count();
+    v_acon_emit(ACON_SIG_OK, "%c,P%X,T%X", c_op,
+                (unsigned) u8_ticks * PERIODIC_TIMER_INTERVAL_MS, (unsigned) u8_ticks);
+}
+#endif /* LED_BLINK_DEMO_ENABLED */
+
 /*============================================================================
  * COMMAND TABLE  (the application-owned port point; core dispatches into this)
  *==========================================================================*/
@@ -83,6 +129,9 @@ const acon_op_t g_x_acon_command[] =
 {
     { '@', v_acon_op_echo_args, "echo args as CSV (example)" },
     { '$', v_acon_op_echo_raw,  "echo raw text (example)"    },
+#if LED_BLINK_DEMO_ENABLED
+    { 'B', v_acon_op_blink,     "blink period: [ms], 0 = off (KEY/LED demo)" },
+#endif
 };
 
 const uint8_t g_u8_acon_command_count =

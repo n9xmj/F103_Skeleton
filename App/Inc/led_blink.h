@@ -42,8 +42,9 @@
 // Periodic-timer ISR context. Call once per tick.
 extern void v_led_blink_tick(void);
 
-// Any context. Ticks between toggles; 0 is treated as 1. A change takes effect
-// on the next tick: a count already past the new value fires at once.
+// Any context. Ticks between toggles. A change takes effect on the next tick:
+// a count already past the new value fires at once. 0 disables the blink and
+// turns the LED off; the next KEY press (or a nonzero set) restarts it.
 extern void v_led_blink_set_terminal_count(uint8_t u8_ticks);
 extern uint8_t u8_led_blink_get_terminal_count(void);
 
